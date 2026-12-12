@@ -10,6 +10,7 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text BestScoreText;  // Assign the existing Best Score UI text in Inspector.
     public GameObject GameOverText;
 
     private bool m_Started = false;
@@ -55,6 +56,7 @@ public class MainManager : MonoBehaviour
         }
 
         UpdateScoreText();
+        UpdateBestScoreText();
     }
 
     private void Update()
@@ -84,7 +86,12 @@ public class MainManager : MonoBehaviour
     private void AddPoint(int point)
     {
         m_Points += point;
+
+        if (PlayerDataManager.Instance != null)
+            PlayerDataManager.Instance.CheckForNewHighScore(m_Points);
+
         UpdateScoreText();
+        UpdateBestScoreText();
     }
 
     private void UpdateScoreText()
@@ -94,6 +101,20 @@ public class MainManager : MonoBehaviour
             : "Player";
 
         ScoreText.text = $"{playerName} - Score: {m_Points}";
+    }
+
+    private void UpdateBestScoreText()
+    {
+        if (BestScoreText == null)
+            return;
+
+        if (PlayerDataManager.Instance == null)
+        {
+            BestScoreText.text = "Best Score: None : 0";
+            return;
+        }
+
+        BestScoreText.text = $"Best Score: {PlayerDataManager.Instance.BestPlayerName} : {PlayerDataManager.Instance.BestScore}";
     }
 
     public void GameOver()
